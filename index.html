@@ -19,7 +19,7 @@ rs=m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter',
 s=['spring','summer','autumn','winter'].indexOf(p.season)>=0?p.season:rs,
 t=p.theme==='dark'||p.theme==='light'?p.theme:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 document.documentElement.classList.add('season-'+s,'th-'+t)}catch(e){document.documentElement.classList.add('season-winter','th-light')}</script>
-<script>window.FLY_BUILD="2026.11.23-r118";
+<script>window.FLY_BUILD="2026.11.23-r119";
 /* 동작 줄이기: 스크립트 애니메이션(카드 비켜나기 · 달 넘기기 · 모달 열림 등)도 움직임은 빼고 투명도만 */
 if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches&&Element.prototype.animate){const _an=Element.prototype.animate;
   Element.prototype.animate=function(k,o){if(Array.isArray(k)&&k.some(f=>f&&('transform' in f||'height' in f||'width' in f))){const op=k.some(f=>'opacity' in f);
@@ -1384,7 +1384,11 @@ html.th-dark #view-timer .xsched li::before{color:#9aeef7}
 #view-timer .tdock .field{margin:0;padding:9px 14px;background:var(--pin);border:1px solid var(--line);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 #view-timer .tdock .btns{gap:8px}
 #view-timer .tdock .btn{flex:none;padding:11px 18px}
-@media (max-width:1100px){.tdock{position:relative;margin-top:14px}}
+@media (max-width:1100px){.tdock{position:relative;margin-top:14px}
+  #view-timer .tdock{align-self:stretch;max-width:100%;justify-content:center}
+  #view-timer .tdock #mockBox:not(.hide){flex-wrap:wrap;justify-content:center;max-width:100%}
+  #view-timer .tdock .field{flex:1 1 200px;min-width:0}
+  #view-timer .tdock .field select{min-width:0;max-width:100%}}
 
 /* ---------- 입시 ---------- */
 #t-apps>.card.dark{display:none}
@@ -1587,14 +1591,14 @@ html.th-fade :is(.card,.tile,.side,.circle,.dtile,.dpin .lab,.dseason button,.mp
   .mwrap.open .mpill{opacity:0;transform:translate(-50%,-30px) scale(1.25);filter:blur(10px)}
   .mwrap.open .mtop,.mwrap.open .mrec{animation:fxIn .9s var(--ease) .12s both}
   .mwrap.open .mrec{animation-delay:.4s}
-  .mbody.sw>*>*,.mbody.sw>.mring,.mbody.sw>.mseg{animation:fxIn .9s var(--ease) both}
-  .mbody.sw>*>*:nth-child(1){animation-delay:.14s}.mbody.sw>*>*:nth-child(2){animation-delay:.2s}.mbody.sw>*>*:nth-child(3){animation-delay:.26s}.mbody.sw>*>*:nth-child(4){animation-delay:.32s}
-  .mbody.sw>.mlist>*{animation-delay:.38s}
-  .mbody.sw .mring circle+circle{animation:fxDash 1.4s var(--ease) .3s both}
+  .mbody.mswap>*>*,.mbody.mswap>.mring,.mbody.mswap>.mseg{animation:fxIn .9s var(--ease) both}
+  .mbody.mswap>*>*:nth-child(1){animation-delay:.14s}.mbody.mswap>*>*:nth-child(2){animation-delay:.2s}.mbody.mswap>*>*:nth-child(3){animation-delay:.26s}.mbody.mswap>*>*:nth-child(4){animation-delay:.32s}
+  .mbody.mswap>.mlist>*{animation-delay:.38s}
+  .mbody.mswap .mring circle+circle{animation:fxDash 1.4s var(--ease) .3s both}
 }
 @media (prefers-reduced-motion:reduce){
   :is(.view,.sub,.panel).fx-in .fxi{animation:fxFade .3s ease both!important}
-  .fx-in :is(.bars .tr i,.ring2 .rv,.dtile .viz svg,.dtile .sb span,.asum .rb i,.bsum .bs-b i,.seg5 i,.tp-s i),#flyBg>.bgi,.mbody.sw *{animation:none!important}
+  .fx-in :is(.bars .tr i,.ring2 .rv,.dtile .viz svg,.dtile .sb span,.asum .rb i,.bsum .bs-b i,.seg5 i,.tp-s i),#flyBg>.bgi,.mbody.mswap *{animation:none!important}
   .msheet{transform:none;filter:none}
 }
 </style>
@@ -5126,6 +5130,8 @@ const mw=el('div','mwrap',`<button type="button" class="mpill" id="mPill">${'<sp
 if(home) home.appendChild(mw);
 const setOpen=o=>{mw.classList.toggle('open',o);$('mSheet').setAttribute('aria-hidden',String(!o))};
 $('mPill').onclick=()=>setOpen(true); $('mGrab').onclick=()=>setOpen(false);
+/* 시트 밖을 누르면 닫기 (그 터치는 뒤로 전달하지 않음) */
+document.addEventListener('click',e=>{if(!mw.classList.contains('open')||$('mSheet').contains(e.target)||e.target.closest('#mPill,.scrim,.pop,#login,#toast'))return;e.preventDefault();e.stopPropagation();setOpen(false)},true);
 $('mAll').onclick=()=>{setOpen(false);go('all')};
 $('mRec').onclick=()=>{const b=$('homePlay');if(b)b.click()};
 $('mTabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;mtab=b.dataset.t;mobile()};
@@ -5218,7 +5224,7 @@ const mo=new MutationObserver(list=>{for(const m of list){const el=m.target, was
 document.querySelectorAll('.view,.sub,.panel').forEach(el=>mo.observe(el,{attributes:true,attributeFilter:['class'],attributeOldValue:true}));
 /* 모바일 시트: 열릴 때 · 탭 바꿀 때 내용이 차례로, 숫자는 올라감 */
 const mw=document.querySelector('.mwrap'), mb=document.getElementById('mBody');
-const swap=()=>{if(!mb)return;mb.classList.remove('sw');void mb.offsetWidth;mb.classList.add('sw');mb.querySelectorAll('.mt .v').forEach((el,i)=>countUp(el,200+i*70))};
+const swap=()=>{if(!mb)return;mb.classList.remove('mswap');void mb.offsetWidth;mb.classList.add('mswap');mb.querySelectorAll('.mt .v').forEach((el,i)=>countUp(el,200+i*70))};
 if(mw) new MutationObserver(l=>{for(const m of l){if(mw.classList.contains('open')&&!(m.oldValue||'').split(/\s+/).includes('open'))swap()}}).observe(mw,{attributes:true,attributeFilter:['class'],attributeOldValue:true});
 const tabs=document.getElementById('mTabs'); if(tabs) tabs.addEventListener('click',e=>{if(e.target.closest('[data-t]'))setTimeout(swap,0)});
 window.flyFx=fxIn;
