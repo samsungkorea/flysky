@@ -19,7 +19,7 @@ rs=m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter',
 s=['spring','summer','autumn','winter'].indexOf(p.season)>=0?p.season:rs,
 t=p.theme==='dark'||p.theme==='light'?p.theme:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 document.documentElement.classList.add('season-'+s,'th-'+t)}catch(e){document.documentElement.classList.add('season-winter','th-light')}</script>
-<script>window.FLY_BUILD="2026.11.23-r119";
+<script>window.FLY_BUILD="2026.11.23-r120";
 /* 동작 줄이기: 스크립트 애니메이션(카드 비켜나기 · 달 넘기기 · 모달 열림 등)도 움직임은 빼고 투명도만 */
 if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches&&Element.prototype.animate){const _an=Element.prototype.animate;
   Element.prototype.animate=function(k,o){if(Array.isArray(k)&&k.some(f=>f&&('transform' in f||'height' in f||'width' in f))){const op=k.some(f=>'opacity' in f);
@@ -1318,7 +1318,8 @@ html.th-dark .dsched li .c{color:#9aeef7}
 .bars .tr{flex:1;width:26px;border-radius:13px;background:var(--chip);display:flex;align-items:flex-end;overflow:hidden}
 .bars .tr i{display:block;width:100%;border-radius:13px;background:var(--ink);opacity:.55;min-height:0}
 .bars .col.on .tr i{background:var(--accent);opacity:1}
-.bars .col span{font-size:11px;color:var(--sub)}
+.bars .col span{font-size:11px;color:var(--sub);white-space:nowrap}
+.bars .cols{column-gap:clamp(4px,1vw,10px)}.bars .tr{max-width:100%}
 .bars .col.on span{color:var(--accent);font-weight:600}
 html .dsched li.nx .c{background:var(--btn);color:var(--btn-ink)}
 /* 사진 위에 바로 놓이는 글자 · 점: 테마가 아니라 사진 밝기에 맞춤 (밝은 사진 = 라이트 테마의 봄 · 겨울뿐) */
@@ -1389,6 +1390,25 @@ html.th-dark #view-timer .xsched li::before{color:#9aeef7}
   #view-timer .tdock #mockBox:not(.hide){flex-wrap:wrap;justify-content:center;max-width:100%}
   #view-timer .tdock .field{flex:1 1 200px;min-width:0}
   #view-timer .tdock .field select{min-width:0;max-width:100%}}
+/* 실제 시각/모의 수능은 수능 모드에서만 의미 있음 */
+#view-timer:has(.tmode.on:not([data-m="exam"])) .tdock{display:none}
+@media (max-width:900px){#view-timer .tgrid{grid-template-columns:minmax(0,1fr)}#view-timer .stage,#view-timer .tstack{min-width:0}
+  .grades{grid-template-columns:repeat(3,minmax(0,1fr))!important}.gr{padding:12px 6px;min-width:0}.gr .gs{gap:6px}.gr .gs button{width:30px;height:30px}}
+@media (max-width:380px){.grades{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #view-timer .remain,#view-timer .digits{font-size:min(60px,15vw);letter-spacing:-2px}
+  .tc-t{font-size:min(56px,14vw)}.tc-t span{font-size:min(28px,7vw)}
+  .tclock{flex-wrap:wrap;row-gap:4px}
+  #view-timer .tmode{padding-inline:14px}}
+/* 목록 이름: 단어 중간에서 줄 바뀌지 않게 */
+.rows .rt{flex:1;min-width:0}.rows .rt b{word-break:keep-all;overflow-wrap:anywhere}
+/* 세로로 긴 화면(아이패드 세로)에서는 홈을 화면 높이에 억지로 늘리지 않음 */
+@media (min-width:1101px) and (max-aspect-ratio:1/1){.dash{height:auto!important;min-height:0}#view-home .dmap{min-height:max(560px,calc(100dvh - 420px))}.dsum{flex:0 0 auto}.dright>.card:last-child{flex:1 1 auto}}
+@media (min-width:1101px) and (max-width:1320px){.dbottom>.ddonut{flex:1 1 0}.dbottom>.drec{flex:1.2 1 0}}
+/* 모의 수능 버튼 줄: 카드 폭 안에서 줄바꿈 */
+#view-timer .tdock{max-width:100%;right:0}
+#view-timer .tdock #mockBox:not(.hide){flex-wrap:wrap;min-width:0}
+#view-timer .tdock .field{flex:1 1 220px;min-width:0}
+#view-timer .tdock .field select{min-width:0;max-width:100%}
 
 /* ---------- 입시 ---------- */
 #t-apps>.card.dark{display:none}
